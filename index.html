@@ -365,7 +365,7 @@ table.dq td:last-child{text-align:right;font-weight:600;color:var(--gold)}
  .toast{bottom:150px}
  .spread{margin-top:46px}
 }
-</style>
+@font-face{font-family:'CG Lining';font-style:normal;font-weight:700;font-display:swap;src:url(data/cg-700.woff2) format('woff2');font-feature-settings:'lnum'}@font-face{font-family:'CG Lining';font-style:italic;font-weight:700;font-display:swap;src:url(data/cg-700i.woff2) format('woff2');font-feature-settings:'lnum'}</style>
 <script data-goatcounter="https://joeyweast.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -888,15 +888,16 @@ function ybRender(){
 const FMT={portrait:[1080,1350],story:[1080,1920],square:[1080,1080]};
 async function drawSocial(){
  const d=YB.d;if(!d||!$('#soc'))return;await atlasReady;
- try{await Promise.all([document.fonts.load('700 100px "Cormorant Garamond"'),document.fonts.load('italic 600 40px "Cormorant Garamond"'),document.fonts.load('600 30px "Hanken Grotesk"'),document.fonts.load('400 30px "Hanken Grotesk"')])}catch(e){}
+ try{await Promise.all(['700 100px "CG Lining"','italic 700 100px "CG Lining"','italic 600 40px "Cormorant Garamond"','400 30px "Hanken Grotesk"','500 30px "Hanken Grotesk"','600 30px "Hanken Grotesk"','700 30px "Hanken Grotesk"'].map(f=>document.fonts.load(f)))}catch(e){}
  const [W,H]=FMT[YB.fmt];const pages=[];
- pages.push(['Cover',c=>cardCover(c,W,H,d)]);pages.push(['Reading statistics',c=>cardStats(c,W,H,d)]);
- if(d.books>=3)pages.push(['Reading timeline',c=>cardTimeline(c,W,H,d)]);
- if(d.genres.length>=2&&d.books>=3)pages.push(['Genre breakdown',c=>cardGenre(c,W,H,d)]);
- if(d.best.length)pages.push(['Featured books',c=>cardFeatured(c,W,H,d)]);
- pages.push(['Closing page',c=>cardClose(c,W,H,d)]);
+ pages.push(['Reading Wrapped cover',(c,th)=>soc(c,W,H,th,(x,T,G)=>cardWrapped(x,T,G,d))]);
+ if(d.lead)pages.push(['Book of the year',(c,th)=>soc(c,W,H,th,(x,T,G)=>cardBoy(x,T,G,d))]);
+ if(d.list.filter(b=>b.r>0).length>=3)pages.push(['Top three',(c,th)=>soc(c,W,H,th,(x,T,G)=>cardTop3(x,T,G,d))]);
+ if(d.books>=4){const h=d.books<=15?[d.list]:[d.list.slice(0,Math.ceil(d.books/2)),d.list.slice(Math.ceil(d.books/2))];
+  h.forEach((bs,i)=>pages.push([h.length>1?`Every book, part ${i+1}`:'Every book',(c,th)=>soc(c,W,H,th,(x,T,G)=>cardWall(x,T,G,d,bs))]))}
+ if(d.books>=3)pages.push(['Month by month',(c,th)=>soc(c,W,H,th,(x,T,G)=>cardMonth(x,T,G,d))]);
  $('#soc').innerHTML=pages.map(([t],i)=>`<figure><canvas width="${W}" height="${H}" data-i="${i}" role="img" aria-label="${t}, ${d.y} yearbook share graphic"></canvas><figcaption><span>${i+1}. ${t}</span><button class="chip" data-s="${i}" style="min-height:44px">Save PNG</button></figcaption></figure>`).join('');
- pages.forEach(([t,fn],i)=>{const c=$(`#soc canvas[data-i="${i}"]`);fn(c.getContext('2d'))});
+ await Promise.all(pages.map(([t,fn],i)=>fn($(`#soc canvas[data-i="${i}"]`),i%2===0?'gold':'navy')));
  $$('#soc [data-s]').forEach(b=>b.onclick=async()=>{const c=$(`#soc canvas[data-i="${b.dataset.s}"]`),name=`reading-yearbook-${d.y}-${+b.dataset.s+1}-${YB.fmt}.png`;
   let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));
@@ -904,47 +905,86 @@ async function drawSocial(){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Saving is not available in this window.')}});
 }
 const C={bg:'#08131B',bg2:'#10232B',gold:'#E8B85F',cream:'#F4E6CA',muted:'#AAB8BA',line:'#29464C'};
-function bgFill(x,W,H,img){x.fillStyle=C.bg;x.fillRect(0,0,W,H);if(img){const s=Math.max(W/libImg.naturalWidth,H/libImg.naturalHeight),w=libImg.naturalWidth*s,h=libImg.naturalHeight*s;x.drawImage(libImg,(W-w)/2,(H-h)/2,w,h)}
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,img?'rgba(8,19,27,.4)':'rgba(16,35,43,1)');g.addColorStop(1,'rgba(8,19,27,.94)');x.fillStyle=g;x.fillRect(0,0,W,H)}
-function frame(x,W,H){x.strokeStyle='rgba(232,184,95,.5)';x.lineWidth=2;x.strokeRect(34,34,W-68,H-68)}
-function txt(x,t,px,py,font,col,al='left',max){x.font=font;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';let s=String(t);if(max){while(x.measureText(s).width>max&&s.length>3)s=s.slice(0,-2);if(s!==String(t))s=s.trimEnd()+'…'}x.fillText(s,px,py)}
-function coverAt(x,b,px,py,w,rot=0){const h=w*1.5,cs=cvSrc(b);x.save();x.translate(px+w/2,py+h);x.rotate(rot*Math.PI/180);x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=w*.18;x.shadowOffsetY=w*.05;if(cs)x.drawImage(cs.im,cs.sx,cs.sy,cs.sw,cs.sh,-w/2,-h,w,h);else{x.fillStyle=GC[b.g]||'#3B4F6B';x.fillRect(-w/2,-h,w,h)}x.shadowBlur=0;x.shadowOffsetY=0;x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.strokeRect(-w/2,-h,w,h);x.restore()}
-function starsDraw(x,r,px,py,sz,al='left'){const t='★★★★★';x.font=`${sz}px "Hanken Grotesk",sans-serif`;x.textBaseline='alphabetic';const w=x.measureText(t).width,x0=al==='center'?px-w/2:px;x.textAlign='left';x.fillStyle='#31505a';x.fillText(t,x0,py);x.save();x.beginPath();x.rect(x0,py-sz,w*r/5,sz*1.3);x.clip();x.fillStyle=C.gold;x.fillText(t,x0,py);x.restore()}
-function cardCover(x,W,H,d){bgFill(x,W,H,true);frame(x,W,H);const s=W/1080;
- txt(x,"JOEY'S READING ROOM",W/2,H*.09,`600 ${26*s}px "Hanken Grotesk"`,C.gold,'center');
- txt(x,'The Reading Yearbook',W/2,H*.09+60*s,`italic 600 ${56*s}px "Cormorant Garamond"`,C.cream,'center');
- txt(x,d.y,W/2,H*.3,`700 ${300*s}px "Cormorant Garamond"`,C.cream,'center');
- txt(x,`${d.books} ${d.books===1?'book':'books'} completed`,W/2,H*.3+70*s,`500 ${40*s}px "Hanken Grotesk"`,C.gold,'center');
- const pick=d.list.slice().sort((a,b)=>b.r-a.r||b.dr.localeCompare(a.dr)).slice(0,5),order=[pick[3],pick[1],pick[0],pick[2],pick[4]].filter(Boolean),rot=[-10,-5,0,5,10],w=W*.26;
- const n=order.length,start=W/2-((n-1)*w*.78)/2-w/2;order.forEach((b,i)=>{const idx=n===5?i:Math.round(i*4/Math.max(n-1,1));coverAt(x,b,start+i*w*.78,H-(H*.13)-w*1.5+(Math.abs(idx-2)*14*s),w,rot[idx])})}
-function cardStats(x,W,H,d){bgFill(x,W,H,false);frame(x,W,H);const s=W/1080;
- txt(x,`${d.y} IN READING`,100*s,H*.11,`600 ${26*s}px "Hanken Grotesk"`,C.gold);
- const rows=[[d.books,'books completed'],[num(d.pages),'pages'],[d.rated?d.avg.toFixed(2):'–','average rating'],[d.authors.length,'different authors']];
- const top=H*.2,step=(H*.72)/rows.length;rows.forEach(([v,l],i)=>{const y=top+i*step;x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.moveTo(100*s,y);x.lineTo(W-100*s,y);x.stroke();
-  txt(x,v,100*s,y+step*.62,`700 ${Math.min(180,step*.6)*(W/1080)}px "Cormorant Garamond"`,i===0?C.cream:C.gold);if(i===2&&d.rated){x.font=`700 ${Math.min(180,step*.6)*(W/1080)}px "Cormorant Garamond"`;const vw=x.measureText(v).width;txt(x,'★',100*s+vw+16*s,y+step*.62-6*s,`600 ${54*s}px "Hanken Grotesk"`,C.gold)}txt(x,l,W-100*s,y+step*.62,`500 ${34*s}px "Hanken Grotesk"`,C.muted,'right')});
- txt(x,"Joey's Reading Room",100*s,H-80*s,`italic 600 ${34*s}px "Cormorant Garamond"`,C.cream)}
-function cardTimeline(x,W,H,d){bgFill(x,W,H,false);frame(x,W,H);const s=W/1080;
- txt(x,'Month by month',100*s,H*.11,`italic 600 ${64*s}px "Cormorant Garamond"`,C.cream);
- const L=80*s,R=W-80*s,cw=(R-L)/12,base=H*.84,cwid=cw*.9,ch=cwid*1.5,step=ch*.72;
- x.strokeStyle='#6b4a2b';x.lineWidth=8;x.beginPath();x.moveTo(L-10,base);x.lineTo(R+10,base);x.stroke();
- const maxN=Math.max(...d.months.map(m=>m.bs.length));const avail=base-H*.2-ch;const st=Math.min(step,avail/Math.max(maxN-1,1));
- d.months.forEach((m,i)=>{const cx=L+i*cw+(cw-cwid)/2;m.bs.slice().reverse().forEach((b,j)=>{coverAt(x,b,cx,base-6-j*st-ch,cwid,0)});
-  txt(x,m.m.slice(0,1),L+i*cw+cw/2,base+44*s,`600 ${28*s}px "Hanken Grotesk"`,C.muted,'center');txt(x,m.bs.length,L+i*cw+cw/2,base+86*s,`700 ${38*s}px "Cormorant Garamond"`,m.bs.length?C.gold:'#4b6368','center')});
- txt(x,'books finished',W/2,base+140*s,`500 ${26*s}px "Hanken Grotesk"`,C.muted,'center')}
-function cardGenre(x,W,H,d){bgFill(x,W,H,false);frame(x,W,H);const s=W/1080;
- txt(x,'What filled the shelf',100*s,H*.11,`italic 600 ${64*s}px "Cormorant Garamond"`,C.cream);
- const g=d.genres.slice(0,6),max=g[0][1],top=H*.2,step=Math.min(150*s,(H*.62)/g.length);
- g.forEach(([n,v],i)=>{const y=top+i*step;txt(x,n,100*s,y+30*s,`600 ${34*s}px "Hanken Grotesk"`,C.cream);const bw=(W-200*s)*(v/max);x.fillStyle=GC[n]||'#888';x.beginPath();x.roundRect(100*s,y+48*s,Math.max(bw,10),34*s,8*s);x.fill();txt(x,`${v} · ${Math.round(v/d.books*100)}%`,100*s+bw+16*s>W-260*s?W-100*s:100*s+bw+16*s,y+76*s,`600 ${30*s}px "Hanken Grotesk"`,C.gold,100*s+bw+16*s>W-260*s?'right':'left')});
- txt(x,'Each book counted once, under one genre.',100*s,H-90*s,`400 ${26*s}px "Hanken Grotesk"`,C.muted)}
-function cardFeatured(x,W,H,d){bgFill(x,W,H,false);frame(x,W,H);const s=W/1080;
- txt(x,d.best.length>1?'Highest-rated':'Highest-rated book',100*s,H*.11,`italic 600 ${64*s}px "Cormorant Garamond"`,C.cream);
- const bs=[d.lead,...d.best.filter(b=>b!==d.lead)].slice(0,3),n=bs.length,gap=36*s,w=Math.min(300*s,(W-200*s-gap*(n-1))/n),tw=n*w+(n-1)*gap,x0=(W-tw)/2,y0=H*.2;
- bs.forEach((b,i)=>{const px=x0+i*(w+gap);coverAt(x,b,px,y0,w,0);const ty=y0+w*1.5+60*s;txt(x,b.t,px+w/2,ty,`600 ${Math.max(24,32*s)}px "Hanken Grotesk"`,C.cream,'center',w+gap*.9);txt(x,b.a,px+w/2,ty+40*s,`400 ${24*s}px "Hanken Grotesk"`,C.muted,'center',w+gap*.9);starsDraw(x,b.r,px+w/2,ty+90*s,34*s,'center')})}
-function cardClose(x,W,H,d){bgFill(x,W,H,true);frame(x,W,H);const s=W/1080;
- txt(x,d.y,W/2,H*.3,`700 ${200*s}px "Cormorant Garamond"`,C.cream,'center');
- txt(x,`${d.books} ${d.books===1?'book':'books'}. ${num(d.pages)} pages.`,W/2,H*.3+90*s,`italic 600 ${58*s}px "Cormorant Garamond"`,C.gold,'center');
- if(d.rated)txt(x,`${d.avg.toFixed(2)} average rating across ${d.rated} rated`,W/2,H*.3+150*s,`400 ${32*s}px "Hanken Grotesk"`,C.cream,'center');
- txt(x,"Joey's Reading Room",W/2,H*.78,`600 ${62*s}px "Cormorant Garamond"`,C.cream,'center');txt(x,'joeyweast.github.io/reading',W/2,H*.78+56*s,`500 ${30*s}px "Hanken Grotesk"`,C.gold,'center')}
+/* ---- Reading Wrapped share cards: drawn in a 450x563 design grid, scaled to the chosen format ---- */
+const SOC_FIX=[['She FMC','The FMC']]; /* typo fixes applied to review text on the share graphics only */
+const SOC_IC={book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ page:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>',
+ head:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+ write:'<circle cx="8" cy="7" r="3.2"/><path d="M2 20c0-3.5 2.7-6 6-6 1.6 0 3 .6 4 1.6"/><path d="M13 21l1-4 6.5-6.5a1.8 1.8 0 0 1 2.5 2.5L16.5 19.5z"/>'};
+const SOC_ICI={};
+function socIcon(k,col){const key=k+col;if(!SOC_ICI[key]){SOC_ICI[key]=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);
+ im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SOC_IC[k]}</svg>`)})}return SOC_ICI[key]}
+const socRank=(a,b)=>b.r-a.r||(a.se?1:0)-(b.se?1:0)||b.dr.localeCompare(a.dr); /* rating, then standalone before series, then most recent */
+function socTh(th){return th==='gold'?{bg:C.gold,ink:C.bg,acc:C.bg,sub:C.bg,line:C.bg,bar:C.bg,let:C.bg,foot:C.bg,bord:C.bg,flat:true}:{bg:C.bg,ink:C.cream,acc:C.gold,sub:C.muted,line:C.line,bar:C.gold,let:C.muted,foot:C.muted,bord:null,flat:false}}
+function stx(x,t,px,py,font,col,al='left',ls=0){x.save();x.font=font;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';try{x.letterSpacing=ls+'px'}catch(e){}x.fillText(t,px,py);x.restore()}
+function sw(x,t,font,ls=0){x.save();x.font=font;try{x.letterSpacing=ls+'px'}catch(e){}const w=x.measureText(t).width;x.restore();return w}
+function swrap(x,t,font,maxW){const out=[];let line='';t.split(/\s+/).filter(Boolean).forEach(w=>{const tr=line?line+' '+w:w;if(sw(x,tr,font)>maxW&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out}
+function skick(x,t,px,py,col,al='left'){stx(x,t.toUpperCase(),px,py,'600 11px "Hanken Grotesk"',col,al,1.54)}
+function sstars(r){const n=Math.floor(r+1e-9);return '★'.repeat(n)+((r-n)>=.5?'½':'')}
+function scov(x,b,px,py,w,o={}){const h=w*1.5,cs=cvSrc(b);x.save();x.translate(px+w/2,py+h/2);if(o.rot)x.rotate(o.rot*Math.PI/180);
+ if(!o.flat){x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;x.shadowOffsetY=8}
+ if(cs)x.drawImage(cs.im,cs.sx,cs.sy,cs.sw,cs.sh,-w/2,-h/2,w,h);else{x.fillStyle=GC[b.g]||'#3B4F6B';x.fillRect(-w/2,-h/2,w,h)}
+ x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;if(o.bord){x.strokeStyle=o.bord;x.lineWidth=2;x.strokeRect(-w/2+1,-h/2+1,w-2,h-2)}x.restore()}
+async function soc(c,W,H,th,fn){const x=c.getContext('2d'),T=socTh(th),u=Math.min(W/450,H/563),Wd=W/u,Hd=H/u,ox=(Wd-450)/2,oy=(Hd-563)/2;
+ x.fillStyle=T.bg;x.fillRect(0,0,W,H);x.save();x.scale(u,u);x.translate(ox,oy);await fn(x,T,{oy,Hd});x.restore()}
+/* 1 · cover */
+async function cardWrapped(x,T,G,d){
+ const hrs=Math.round(d.pages/PPH),yr=String(d.y);
+ skick(x,"Joey's Reading Room",225,40,T.ink,'center');
+ stx(x,'Reading Wrapped',225,81,'italic 600 38px "Cormorant Garamond"',T.ink,'center');
+ stx(x,yr,225,207,'italic 700 160px "CG Lining","Cormorant Garamond"',T.ink,'center',-3);
+ const st=[['book',d.books,d.books===1?'book':'books'],['page',num(d.pages),'pages'],['head',num(hrs),'hours listened'],['write',d.authors.length,d.authors.length===1?'author':'authors']];
+ for(let i=0;i<4;i++){const [k,v,l]=st[i],px=34+(i%2)*191,py=240+Math.floor(i/2)*72,im=await socIcon(k,T.ink);
+  if(im)x.drawImage(im,px,py+14,30,30);stx(x,String(v),px+40,py+35,'700 44px "CG Lining","Cormorant Garamond"',T.ink);stx(x,l,px+40,py+54,'600 12px "Hanken Grotesk"',T.ink)}
+ const used=new Set(),pick=[];d.list.slice().sort(socRank).forEach(b=>{if(pick.length>=5)return;if(b.se){if(used.has(b.se))return;used.add(b.se)}pick.push(b)});
+ /* slot order: centre, then inner pair, then outer pair */
+ const slots=[[173,-24,0,3],[104,-40,-8,2],[242,-40,8,2],[34,-62,-16,1],[312,-62,16,1]];
+ pick.map((b,i)=>[b,slots[i]]).sort((a,b)=>a[1][3]-b[1][3]).forEach(([b,[sx,bot,rot]])=>scov(x,b,sx,563-bot-156+G.oy,104,{rot,bord:T.bord}))}
+/* 2 · book of the year */
+function cardBoy(x,T,G,d){const b=d.lead;
+ skick(x,d.best.length>1?'Top rated of the year':'Book of the year',34,44,T.acc);
+ scov(x,b,34,66,104,{flat:T.flat});
+ const tx=160,mw=256;let fs=42,lines=[b.t];const f=s=>`700 ${s}px "CG Lining","Cormorant Garamond"`;
+ if(sw(x,b.t,f(42))>mw){fs=34;lines=swrap(x,b.t,f(34),mw).slice(0,2)}
+ let y=74;lines.forEach((l,i)=>stx(x,l,tx,y+fs*.82+i*fs*1.04,f(fs),T.ink));y+=lines.length*fs*1.04;
+ stx(x,b.a,tx,y+21,'400 14px "Hanken Grotesk"',T.sub);y+=25;
+ stx(x,sstars(b.r),tx,y+10+19,'400 20px "Hanken Grotesk"',T.acc,'left',3);y+=10+24;
+ let rv=(b.rv||'').replace(/<br\s*\/?>/gi,'\n');SOC_FIX.forEach(([a,c])=>{rv=rv.split(a).join(c)});
+ const paras=rv.split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!paras.length)return;
+ const ly=y+34;skick(x,'From my review',tx,ly+10,T.acc);
+ let ty=Math.max(238,ly+29),size=12.5;const mw2=382,avail=563-34-ty;
+ let L;for(;;){const f2=`400 ${size}px "Hanken Grotesk"`;L=[];paras.forEach((p,i)=>{if(i)L.push('');L.push(...swrap(x,p,f2,mw2))});if(L.length*size*1.55<=avail||size<=9)break;size-=.5}
+ const lh=size*1.55,maxL=Math.floor(avail/lh);if(L.length>maxL){L=L.slice(0,maxL);L[maxL-1]=L[maxL-1].replace(/\s*\S*$/,'')+'…'}
+ L.forEach((l,i)=>stx(x,l,34,ty+size*.95+i*lh,`400 ${size}px "Hanken Grotesk"`,T.ink))}
+/* 3 · top three */
+function cardTop3(x,T,G,d){const t=d.list.filter(b=>b.r>0).sort(socRank).slice(0,3);
+ skick(x,`Top three of ${d.y}`,34,44,T.acc);
+ t.forEach((b,i)=>{const y=76+i*158;x.fillStyle=T.line;x.fillRect(34,y,382,1);
+  stx(x,String(i+1),34,y+15+69,'700 84px "CG Lining","Cormorant Garamond"',T.ink);
+  scov(x,b,96,y+15,82,{flat:T.flat,bord:T.bord});
+  const tx=194,mw=222,f='700 24px "CG Lining","Cormorant Garamond"',tl=swrap(x,b.t,f,mw).slice(0,2),bh=tl.length*25+4+16+6+20,top=y+15+(123-bh)/2;
+  tl.forEach((l,j)=>stx(x,l,tx,top+20+j*25,f,T.ink));let cy=top+tl.length*25+4;
+  stx(x,b.a,tx,cy+12,'500 13px "Hanken Grotesk"',T.sub);cy+=16+6;
+  stx(x,sstars(b.r),tx,cy+15,'400 16px "Hanken Grotesk"',T.acc,'left',2)})}
+/* 4 and 5 · every book, in order */
+function cardWall(x,T,G,d,books){const n=books.length;let w=76,cols=5,rows=1;
+ for(w=76;w>=28;w-=2){cols=Math.floor(410/(w+6));rows=Math.ceil(n/cols);if(rows*(w*1.5+5+14)+(rows-1)*14<=500)break}
+ const lab=Math.max(8,w*.145),rh=w*1.5+5+lab+3,total=rows*rh+(rows-1)*14,top=(563-total)/2;
+ for(let r=0;r<rows;r++){const row=books.slice(r*cols,(r+1)*cols),rw=row.length*w+(row.length-1)*6,x0=(450-rw)/2;
+  row.forEach((b,i)=>{const px=x0+i*(w+6),py=top+r*(rh+14);scov(x,b,px,py,w,{flat:T.flat,bord:T.bord});
+   stx(x,'★ '+(+b.r),px+w/2,py+w*1.5+5+lab*.85,`700 ${lab}px "Hanken Grotesk"`,T.acc,'center',lab*.02)})}}
+/* 6 · month by month */
+function cardMonth(x,T,G,d){const m=d.months.map(o=>o.bs.length),mx=Math.max(...m),busy=d.months.filter(o=>o.bs.length===mx),mn=busy[0].m;
+ skick(x,'Month by month',34,44,T.acc);
+ const big=`${mn}.`;let fs=76;while(sw(x,big,`italic 700 ${fs}px "CG Lining","Cormorant Garamond"`)>382&&fs>40)fs-=2;
+ stx(x,big,34,62+fs*.8,`italic 700 ${fs}px "CG Lining","Cormorant Garamond"`,T.ink);
+ stx(x,busy.length>1?`${mx} books each in ${busy.map(o=>o.m).join(' and ')}, the busiest months.`:`${mx} ${mx===1?'book':'books'}, the busiest month of the year.`,34,162,'500 16px "Hanken Grotesk"',T.ink);
+ const L='JFMAMJJASOND',bw=(382-77)/12,base=473;
+ m.forEach((v,i)=>{const px=34+i*(bw+7),h=mx?v/mx*230:0,cx=px+bw/2;
+  stx(x,String(v),cx,base-h-6-4,'700 22px "CG Lining","Cormorant Garamond"',T.ink,'center');
+  x.save();x.globalAlpha=v===mx?1:.75;x.fillStyle=T.bar;x.beginPath();if(x.roundRect)x.roundRect(px,base-h,bw,h,[4,4,0,0]);else x.rect(px,base-h,bw,h);x.fill();x.restore();
+  stx(x,L[i],cx,base+6+11,'600 12px "Hanken Grotesk"',T.let,'center')});
+ stx(x,'joeyweast.github.io/reading',34,563-26-2,'500 11px "Hanken Grotesk"',T.foot,'left',.44)}
 
 route();
 </script>
