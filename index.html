@@ -576,7 +576,7 @@ function initPrefs(){
  </div>
  <p class="note" style="margin-top:16px;max-width:60ch">Settings are remembered on this device only.</p>
  <div class="panel card" style="margin-top:28px;max-width:720px"><b>Owner access</b>
- <div class="note" style="margin:6px 0 12px">For the site owner. Adds an “Add a book” button here and an “Edit this book” button on each book. The key is kept in this browser only.</div>
+ <div class="note" style="margin:6px 0 12px">For the site owner. Adds an “Add a book” button here, an “Edit this book” button on each book, and the Yearbook share graphics. The key is kept in this browser only.</div>
  <div id="own">${localStorage.getItem('rr-token')||localStorage.getItem('rr-dry')?'<div class="note" style="margin-bottom:10px">'+(localStorage.getItem('rr-token')?'Unlocked on this device.':'Practice mode is on: edits stay in this browser and nothing is sent to GitHub.')+'</div><button class="btn" id="owadd" type="button">Add a book</button> <button class="btn ghost" id="ownlock" type="button">Lock this device</button>':'<label class="note" for="owntok" style="display:block;margin-bottom:6px">GitHub access token</label><input type="password" id="owntok" autocomplete="off" style="width:100%;box-sizing:border-box;background:#0d1d24;color:#F4E6CA;border:1px solid rgba(244,230,202,.25);border-radius:10px;padding:9px 11px;font:15px sans-serif"><div style="margin-top:10px"><button class="btn" id="ownok" type="button">Unlock</button> <button class="btn ghost" id="owndry" type="button">Try practice mode</button></div>'}<div class="note" id="ownmsg" style="margin-top:8px"></div></div></div>`;
  {const ok=$('#ownok'),lk=$('#ownlock'),ad=$('#owadd');
   if(ad)ad.onclick=()=>{if(window.RR_EDITOR)window.RR_EDITOR.openForm(null);else $('#ownmsg').textContent='The editor is still loading, try again in a moment.'};
@@ -813,6 +813,7 @@ function setupCanvas(){
 }
 
 /* ========== YEARBOOK ========== */
+const OWN_SOC=(()=>{try{return !!localStorage.getItem('rr-token')}catch(e){return false}})(); /* share graphics are owner-only */
 const YB={year:YEARS[YEARS.length-1],fmt:'portrait'};
 function yearData(y){
  const list=REL.filter(b=>b.yr===y).sort((a,b)=>a.dr.localeCompare(b.dr)||a.t.localeCompare(b.t));
@@ -848,7 +849,7 @@ function ybRender(){
  $b.innerHTML=`
  <div class="ytop"><div class="ycover" id="ycov" role="img" aria-label="Cover of the ${d.y} Reading Yearbook, ${d.books} books completed"><div class="mast"><small>Joey's Reading Room</small><b>The Reading Yearbook</b></div><div class="yr">${d.y}</div><div class="cnt">${d.books} ${d.books===1?'book':'books'} completed${d.partial?' so far':''}</div><div class="fan">${fanBooks.map((b,i)=>{const idx=fanBooks.length===5?i:Math.round(i*4/Math.max(fanBooks.length-1,1));return cv(b,`transform:rotate(${rot[idx]}deg) translateY(${-lift[idx]}px);z-index:${idx===2?3:1}`)}).join('')}</div></div>
   <div class="intro"><div class="eyebrow">The annual issue</div><h1>${d.y} in reading</h1><p>Every book finished in ${d.y}, from the first page to the last.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="#yb-social" id="tosoc">Jump to share graphics</a></div></div></div>
+  ${OWN_SOC?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="#yb-social" id="tosoc">Jump to share graphics</a></div>`:''}</div></div>
 
  <div class="spread"><div class="eyebrow">The year in reading</div><h2>${d.books} ${d.books===1?'book':'books'}, start to finish</h2>
   <div class="kpis"><div class="big"><b>${d.books}</b><span>books completed</span></div>
@@ -874,13 +875,13 @@ function ybRender(){
    ${d.lead.rv&&d.lead.rv.trim()?`<div class="rv"><div class="note" style="margin-bottom:4px">From my Goodreads review</div>${esc(d.lead.rv.replace(/<br\s*\/?>/gi,'\n'))}</div>`:''}
    ${d.best.length>1?`<p class="note" style="margin-top:14px">Also at ${d.top} stars:</p><div class="minis">${d.best.filter(b=>b!==d.lead).slice(0,6).map(b=>`<button class="cvb" data-id="${b.id}" aria-label="${esc(b.t)}" style="width:64px">${cv(b)}</button>`).join('')}</div>`:''}</div></div></div>`:''}
 
- <div class="spread" id="yb-social"><div class="eyebrow">Share it</div><h2>Social edition</h2>
+ ${OWN_SOC?`<div class="spread" id="yb-social"><div class="eyebrow">Share it</div><h2>Social edition</h2>
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><div class="seg" role="group" aria-label="Format">${[['portrait','Portrait 1080×1350'],['story','Story 1080×1920'],['square','Square 1080×1080']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${YB.fmt===k}">${l}</button>`).join('')}</div></div>
-  <div class="soc" id="soc" tabindex="0" aria-label="Share graphics, scroll sideways"></div></div>`;
+  <div class="soc" id="soc" tabindex="0" aria-label="Share graphics, scroll sideways"></div></div>`:''}`;
  $$('#ybody [data-id]').forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
  $$('#ybody [data-f]').forEach(b=>b.onclick=()=>{YB.fmt=b.dataset.f;$$('#ybody [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSocial()});
- $('#tosoc').onclick=e=>{e.preventDefault();$('#yb-social').scrollIntoView({behavior:reduced()?'auto':'smooth'})};
- YB.d=d;drawSocial();
+ const ts=$('#tosoc');if(ts)ts.onclick=e=>{e.preventDefault();$('#yb-social').scrollIntoView({behavior:reduced()?'auto':'smooth'})};
+ YB.d=d;if(OWN_SOC)drawSocial();
 }
 
 /* ----- social cards (canvas) ----- */
