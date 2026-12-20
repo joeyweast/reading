@@ -10,7 +10,6 @@ The library lives in a single data file, `data/library.json`. The site reads it 
 - **Numbers:** a reader profile, books finished per year, rating patterns, genres, publication eras, most-read authors, and a closer look inside the larger genres.
 - **Universe:** an interactive map of the library. Books are linked by author, shared tags, subgenre, or genre, series appear as stacks, and each link type can be switched on or off.
 - **Years:** a month-by-month review of each year, with shareable graphics.
-- **Settings:** comfort options such as reduced motion, saved on the device only.
 
 ## How it's organized
 Each book has one main genre, two or three subgenres, and up to five tags, all drawn from a list kept inside the data file. Series are grouped as one entry. Changing a book's data updates everything that uses it.
