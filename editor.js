@@ -165,33 +165,60 @@ async function save(ops,covers,message,removes){
 /* ---------- styles ---------- */
 const css=document.createElement('style');
 css.textContent=`
-#rrmask{position:fixed;inset:0;z-index:80;background:rgba(4,12,16,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#rrmask{position:fixed;inset:0;z-index:120;background:rgba(4,10,15,.86);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 12px}
 #rrmask.on{display:flex}
-#rrform{width:min(760px,100%);background:#142C35;border:1px solid rgba(244,230,202,.2);border-radius:16px;padding:22px;color:#F4E6CA;font:15px/1.45 var(--sans,sans-serif)}
-#rrform h2{font-size:26px;margin:0 0 14px}
-#rrform .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px}
-#rrform label{display:block;font-size:13px;color:#9db0b5;margin:0 0 4px}
-#rrform input[type=text],#rrform input[type=number],#rrform select,#rrform textarea{width:100%;box-sizing:border-box;background:#0d1d24;color:#F4E6CA;border:1px solid rgba(244,230,202,.25);border-radius:10px;padding:9px 11px;font:15px var(--sans,sans-serif)}
-#rrform textarea{min-height:96px;resize:vertical}
+#rrform{position:relative;width:min(820px,100%);margin:auto;background:#0b1a24;border:1px solid #1B3140;border-radius:32px;padding:54px 56px 44px;color:#EDF2F4;font:15px/1.45 var(--sans,sans-serif);text-align:center}
+#rrform .rrx{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#EDF2F4;color:#08131B;font-size:26px;font-weight:700;line-height:1}
+#rrform h2{font:italic 700 56px/1 var(--serif,serif);letter-spacing:-1px;margin:0;color:#EDF2F4}
+#rrform h2::after{content:"";display:block;width:72px;height:3px;background:#E8B85F;margin:18px auto 0}
+#rrform h3.sh{font:italic 700 34px/1 var(--serif,serif);margin:46px 0 22px;color:#EDF2F4}
+#rrform .g{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;text-align:center}
+#rrform label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8FA3AD;margin:0 0 8px}
+#rrform input[type=text],#rrform input[type=number],#rrform select,#rrform textarea{width:100%;box-sizing:border-box;background:#0E1F2A;color:#EDF2F4;border:1px solid #1B3140;border-radius:14px;padding:13px 16px;font:15px var(--sans,sans-serif);text-align:center}
+#rrform input:focus,#rrform select:focus,#rrform textarea:focus{outline:none;border-color:#E8B85F}
+#rrform textarea{min-height:140px;resize:vertical;text-align:left}
+#rrform select{text-align-last:center}
 #rrform .full{grid-column:1/-1}
-#rrform .chips{display:flex;flex-wrap:wrap;gap:6px}
-#rrform .chips button{border:1px solid rgba(244,230,202,.3);background:transparent;color:#F4E6CA;border-radius:999px;padding:6px 12px;font:13px var(--sans,sans-serif);cursor:pointer}
-#rrform .chips button[aria-pressed=true]{background:#E8B85F;color:#08131B;border-color:#E8B85F;font-weight:600}
-#rrform .warn{color:#E8B85F;font-size:13px;margin-top:4px}
-#rrform .err{color:#ff9b8a;font-size:14px;margin:12px 0 0;white-space:pre-wrap}
-#rrform .bulk{border:1px solid rgba(244,230,202,.2);border-radius:12px;padding:12px 14px;margin-top:14px}
-#rrform .bulk label{display:flex;gap:9px;align-items:center;color:#F4E6CA;font-size:14px;margin:4px 0}
-#rrform .bulk ul{list-style:none;margin:8px 0 0;padding:0;max-height:200px;overflow:auto;font-size:13px}
+#rrform .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#rrform .chips button{border:1px solid #1B3140;background:#0E1F2A;color:#EDF2F4;border-radius:999px;padding:8px 16px;font:600 13px var(--sans,sans-serif);cursor:pointer;transition:border-color .2s}
+#rrform .chips button:hover{border-color:#E8B85F}
+#rrform .chips button[aria-pressed=true]{background:#E8B85F;color:#08131B;border-color:#E8B85F}
+#rrform .addrow{margin-top:14px;display:flex;gap:10px;justify-content:center;align-items:center}
+#rrform .addrow input{max-width:300px}
+#rrform .warn{color:#E8B85F;font-size:13px;margin-top:6px}
+#rrform .err{color:#ff9b8a;font-size:14px;margin:18px 0 0;white-space:pre-wrap}
+#rrform .bulk{border:1px solid #1B3140;border-radius:22px;padding:22px 24px;margin-top:34px;background:#0E1F2A;text-align:center}
+#rrform .bulk label{display:flex;gap:10px;align-items:center;justify-content:center;color:#EDF2F4;font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;margin:8px 0}
+#rrform .bulk ul{list-style:none;margin:8px 0 0;padding:0;max-height:200px;overflow:auto;font-size:13px;text-align:left}
 #rrform .bulk li{display:flex;gap:8px;padding:3px 0;align-items:flex-start}
-#rrform .bulk li small{color:#9db0b5}
-#rrform .act{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-#rrform .cvrow{display:flex;gap:14px;align-items:flex-start}
-#rrform .cvrow img{width:80px;height:120px;object-fit:cover;border-radius:6px;background:#0d1d24;border:1px solid rgba(244,230,202,.2)}
-#stars{position:relative;display:inline-block;font-size:34px;line-height:1;letter-spacing:2px;cursor:pointer;touch-action:none}
-#stars .sb{color:#31505a}#stars .sf{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#E8B85F;pointer-events:none}
+#rrform .bulk li small{color:#8FA3AD}
+#rrform .act{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:36px}
+#rrform .act>span{grid-column:1/-1;margin:0 0 6px!important}
+#rrform .act #rr_del{justify-self:start;margin:0!important;background:transparent;border-color:rgba(255,155,138,.6);color:#ff9b8a}
+#rrform .act .mid{grid-column:2;display:flex;gap:12px}
+#rrform .act .btn{white-space:nowrap}
+#rrform .cvrow{display:flex;flex-direction:column;gap:16px;align-items:center}
+#rrform .cvrow img,#rrform .cvrow .cvbox{width:150px;height:225px;object-fit:cover;border-radius:10px;background:#0E1F2A;border:2px dashed #1B3140;flex:none}
+#rrform .cvrow .cvbox{border-style:solid;overflow:hidden}
+#rrform input[type=file]{color:#8FA3AD;font-size:13px;max-width:100%}
+#rrform input[type=file]::file-selector-button{margin-right:12px;border:0;border-radius:999px;background:#E8B85F;color:#08131B;font:700 14px var(--sans,sans-serif);padding:11px 22px;cursor:pointer}
+#stars{position:relative;display:inline-block;font-size:48px;line-height:1;letter-spacing:4px;cursor:pointer;touch-action:none}
+#stars .sb{color:#1B3140}#stars .sf{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#E8B85F;pointer-events:none}
 #stars .sz{position:absolute;inset:0;display:flex}#stars .sz i{flex:1}
 #stars:focus-visible{outline:2px solid #E8B85F;outline-offset:4px;border-radius:6px}
-#rrform .hint{font-size:12px;color:#9db0b5}
+#rrform .hint{font-size:12px;color:#8FA3AD;margin-top:8px}
+#rrform .xtog{display:inline-flex;align-items:center;gap:12px;letter-spacing:0;text-transform:none;font-size:15px;font-weight:600;color:#EDF2F4;margin:34px 0 0;cursor:pointer}
+#rrform .xtog input{width:20px;height:20px;accent-color:#E8B85F}
+#rrform .btn{border-radius:999px}
+@media (max-width:640px){
+ #rrmask{padding:10px 6px}
+ #rrform{padding:56px 20px 30px;border-radius:26px}
+ #rrform h2{font-size:42px}
+ #rrform .g{grid-template-columns:1fr}
+ #rrform .act{grid-template-columns:1fr}#rrform .act .mid{grid-column:1;justify-content:center;flex-wrap:wrap}#rrform .act #rr_del{order:3;justify-self:center}
+ #rrform .addrow{flex-wrap:wrap}
+ #stars{font-size:42px}
+}
 `;
 document.head.appendChild(css);
 
@@ -217,37 +244,42 @@ function render(){
   const aSim=similarName(c.author,authorsList()),sSim=similarName(c.series,seriesList());
   const coverSrc=F.cover||'';const oldCv=(!F.cover&&!F.isNew&&typeof byId!=='undefined'&&byId[c.id])?cv(byId[c.id]):'';
   q('#rrform').innerHTML=`
-  <h2>${F.isNew?'Add a book':'Edit book'}</h2>
-  <div class="g">
+  <button type="button" class="rrx" id="rr_x" aria-label="Close">×</button><h2>${F.isNew?'Add a book':'Edit book'}</h2>
+  <h3 class="sh">The basics</h3><div class="g">
    ${field('Title','<input type="text" id="f_title" value="'+E(c.title)+'">','full')}
    ${field('Author','<input type="text" id="f_author" list="dl_au" value="'+E(c.author)+'"><datalist id="dl_au">'+authorsList().map(a=>'<option value="'+E(a)+'">').join('')+'</datalist>'+(aSim?'<div class="warn">Similar to “'+E(aSim)+'”. <a href="#" data-use="author" data-v="'+E(aSim)+'" style="color:#E8B85F">Use that spelling</a></div>':''))}
    ${field('Series','<input type="text" id="f_series" list="dl_se" value="'+E(c.series)+'"><datalist id="dl_se">'+seriesList().map(a=>'<option value="'+E(a)+'">').join('')+'</datalist>'+(sSim?'<div class="warn">Similar to “'+E(sSim)+'”. <a href="#" data-use="series" data-v="'+E(sSim)+'" style="color:#E8B85F">Use that spelling</a></div>':''))}
    ${field('Number in series','<input type="text" id="f_sn" value="'+E(c.seriesNum)+'">')}
    ${field('Shelf','<select id="f_status">'+STATUS.map(s=>'<option value="'+s[0]+'"'+(c.status===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select>')}
-   ${field('Rating','<div id="stars" role="slider" tabindex="0" aria-label="Rating" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+c.rating+'" aria-valuetext="'+(c.rating?c.rating+' out of 5':'Unrated')+'"><span class="sb">★★★★★</span><span class="sf" style="width:'+c.rating/5*100+'%">★★★★★</span><span class="sz">'+[...Array(20).keys()].map(i=>'<i data-v="'+(i+1)/4+'"></i>').join('')+'</span></div><div class="hint"><span id="rtxt">'+(c.rating?c.rating+' out of 5':'Unrated')+'</span> · tap or click a star (quarter steps) · <a href="#" id="rclear" style="color:#E8B85F">Clear</a></div>')}
-   ${field('Date finished (YYYY-MM-DD)','<div style="display:flex;gap:8px"><input type="text" id="f_dr" placeholder="2026-11-14" value="'+E(c.dateRead)+'"><button class="btn ghost" id="f_today" type="button" style="flex:none">Today</button></div>')}
+  </div><h3 class="sh">Reading</h3><div class="g">
+   ${field('Rating','<div id="stars" role="slider" tabindex="0" aria-label="Rating" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+c.rating+'" aria-valuetext="'+(c.rating?c.rating+' out of 5':'Unrated')+'"><span class="sb">★★★★★</span><span class="sf" style="width:'+c.rating/5*100+'%">★★★★★</span><span class="sz">'+[...Array(20).keys()].map(i=>'<i data-v="'+(i+1)/4+'"></i>').join('')+'</span></div><div class="hint"><span id="rtxt">'+(c.rating?c.rating+' out of 5':'Unrated')+'</span> · tap or click a star (quarter steps) · <a href="#" id="rclear" style="color:#E8B85F">Clear</a></div>','full')}
    ${field('Date added (YYYY-MM-DD)','<input type="text" id="f_da" value="'+E(c.dateAdded)+'">')}
+   ${field('Date finished (YYYY-MM-DD)','<div style="display:flex;gap:8px"><input type="text" id="f_dr" placeholder="2026-11-14" value="'+E(c.dateRead)+'"><button class="btn ghost" id="f_today" type="button" style="flex:none">Today</button></div>')}
    ${field('Pages','<input type="number" id="f_pages" min="0" value="'+E(c.pages)+'">')}
    ${field('Published (year)','<input type="number" id="f_year" min="0" value="'+E(c.pubYear)+'">')}
+  </div><h3 class="sh">Shelving</h3><div class="g">
    <div class="full"><label>Main genre</label>
     <select id="f_genre">${mains.map(m=>'<option'+(c.genre===m?' selected':'')+'>'+E(m)+'</option>').join('')}<option value="__new">New genre…</option></select>
-    <div id="newmain" style="display:none;margin-top:8px;gap:8px;align-items:center"><input type="text" id="nm_name" placeholder="Genre name" style="max-width:260px"> <input type="color" id="nm_color" value="#5B6B8C" aria-label="Genre color" style="height:36px;width:48px"> <button class="btn" id="nm_ok" type="button">Add genre</button></div></div>
+    <div id="newmain" style="display:none;margin-top:10px;gap:8px;align-items:center;justify-content:center"><input type="text" id="nm_name" placeholder="Genre name" style="max-width:260px"> <input type="color" id="nm_color" value="#5B6B8C" aria-label="Genre color" style="height:36px;width:48px"> <button class="btn" id="nm_ok" type="button">Add genre</button></div></div>
    <div class="full"><label>Subgenres (${nS} chosen; 3 is the usual limit, ${CAP} the most)</label>
     <div class="chips" id="subs">${vocab.map(s=>'<button type="button" data-s="'+E(s)+'" aria-pressed="'+c.subgenres.includes(s)+'">'+E(s)+'</button>').join('')}</div>
-    <div style="margin-top:8px;display:flex;gap:8px"><input type="text" id="newsub" placeholder="Add a new subgenre" style="max-width:260px"><button class="btn" id="newsub_ok" type="button">Add</button></div>
+    <div class="addrow"><input type="text" id="newsub" placeholder="Add a new subgenre" style="max-width:260px"><button class="btn" id="newsub_ok" type="button">Add</button></div>
     ${nS>3?'<div class="warn">More than 3 subgenres. Allowed, but BISAC and most retailers stop at 3.</div>':''}</div>
    <div class="full"><label>Tags (${(c.tags||[]).length} chosen, up to ${TCAP}): tropes and traits</label>
     <div class="chips" id="tgs">${[...new Set(tagVocab().concat(F.newTag,c.tags||[]))].map(s=>'<button type="button" data-t2="'+E(s)+'" aria-pressed="'+(c.tags||[]).includes(s)+'">'+E(s)+'</button>').join('')}</div>
-    <div style="margin-top:8px;display:flex;gap:8px"><input type="text" id="newtag" placeholder="Add a new tag" style="max-width:260px"><button class="btn" id="newtag_ok" type="button">Add</button></div></div>
-   <div class="full"><label>Cover${F.isNew?' (required)':''}</label><div class="cvrow">${coverSrc?'<img id="cvprev" alt="Cover preview" src="'+E(coverSrc)+'">':(oldCv?'<div style="width:80px;flex:none">'+oldCv+'</div>':'<img id="cvprev" alt="No cover yet">')}<div><input type="file" id="f_cover" accept="image/*"><div class="hint">Cropped to 2:3 and shrunk to 300 × 450 webp in your browser.</div></div></div></div>
+    <div class="addrow"><input type="text" id="newtag" placeholder="Add a new tag" style="max-width:260px"><button class="btn" id="newtag_ok" type="button">Add</button></div></div>
+  </div><h3 class="sh">Cover</h3><div class="g">
+   <div class="full"><label>${F.isNew?'Required':'Current cover'}</label><div class="cvrow">${coverSrc?'<img id="cvprev" alt="Cover preview" src="'+E(coverSrc)+'">':(oldCv?'<div class="cvbox">'+oldCv+'</div>':'<img id="cvprev" alt="No cover yet">')}<div><label class="btn pick" for="f_cover" style="display:inline-flex;margin:0;letter-spacing:0;text-transform:none;color:#08131B;font-size:14px">Choose a cover</label><input type="file" id="f_cover" accept="image/*" hidden><div class="hint">Cropped to 2:3 and shrunk to 300 × 450 webp in your browser.</div></div></div></div>
+  </div><h3 class="sh">Words</h3><div class="g">
    ${field('Summary'+(F.isNew?' (required: use the publisher’s description)':''),'<textarea id="f_sum">'+E(c.summary)+'</textarea>','full')}
    ${field('My review','<textarea id="f_rv">'+E(c.review)+'</textarea>','full')}
-   <div class="full"><label style="display:flex;gap:8px;align-items:center;color:#F4E6CA"><input type="checkbox" id="f_x" ${c.explicit?'checked':''}> Explicit content</label></div>
+   <div class="full"><label class="xtog"><input type="checkbox" id="f_x" ${c.explicit?'checked':''}> Explicit content</label></div>
   </div>
   ${F.isNew?'':bulkHtml()}
   <div class="err" id="rrerr">${E(F.err)}</div>
-  <div class="act">${F.isNew?'':(F.confirmDel?'<span style="margin-right:auto;align-self:center;color:#ff9b8a">Delete “'+E(c.title)+'” for good? <button class="btn ghost" id="rr_del_no" type="button">Keep it</button> <button class="btn" id="rr_del_yes" type="button" style="background:#B03A2E;border-color:#B03A2E;color:#fff">Yes, delete</button></span>':'<button class="btn ghost" id="rr_del" type="button" style="margin-right:auto;color:#ff9b8a;border-color:rgba(255,155,138,.5)">Delete this book</button>')}<button class="btn ghost" id="rr_cancel" type="button">Cancel</button><button class="btn" id="rr_save" type="button">${OWN.dry?'Save (dry run, this browser only)':'Save to GitHub'}</button></div>`;
+  <div class="act">${F.isNew?'':(F.confirmDel?'<span style="margin-right:auto;align-self:center;color:#ff9b8a">Delete “'+E(c.title)+'” for good? <button class="btn ghost" id="rr_del_no" type="button">Keep it</button> <button class="btn" id="rr_del_yes" type="button" style="background:#B03A2E;border-color:#B03A2E;color:#fff">Yes, delete</button></span>':'<button class="btn ghost" id="rr_del" type="button">Delete this book</button>')}<div class="mid"><button class="btn ghost" id="rr_cancel" type="button">Cancel</button><button class="btn" id="rr_save" type="button">${OWN.dry?'Save (dry run, this browser only)':'Save to GitHub'}</button></div></div>`;
   wire();
+  {const x=q('#rr_x');if(x)x.onclick=()=>closeForm()}
 }
 function bulkHtml(){
   const d=genreDiff(F.orig,F.cur),empty=diffIsEmpty(d);
@@ -382,8 +414,8 @@ function bar(){
 const od=window.openDetail;
 window.openDetail=function(id,opt){
   od(id,opt);
-  const top=q('#drawer .dtop>div:last-child');
-  if(top&&DBX[id]){const b=document.createElement('div');b.style.margin='10px 0 2px';b.innerHTML='<button class="btn ghost" id="rr_edit" type="button">Edit this book</button>';top.appendChild(b);q('#rr_edit').onclick=()=>{closeDrawer(true);openForm(id)}}
+  const top=q('#drawer .eh');
+  if(top&&DBX[id]){const b=document.createElement('div');b.style.margin='16px 0 0';b.innerHTML='<button class="btn ghost" id="rr_edit" type="button">Edit this book</button>';top.appendChild(b);q('#rr_edit').onclick=()=>{closeDrawer(true);openForm(id)}}
 };
 bar();
 window.RR_EDITOR={applyOps,serialize,genreDiff,bulkTargets,similarName,describe,openForm,coverToWebp,commitOps,save};
