@@ -355,7 +355,7 @@ table.dq td:last-child{text-align:right;font-weight:600;color:var(--gold)}
  #drawer .dtop{display:flex;gap:14px;align-items:flex-start}
  #drawer .big{width:92px;flex:none;margin:0}
  #drawer h2{font-size:26px}
- .uni.sh .utitle,.uni.sh .rel,.uni.sh .fpanel{display:none}
+ .uni.sh .pghead,.uni.sh .fpanel{display:none}
  .utitle h1{font-size:26px}
  .utitle p{display:none}
  .uni{margin:-16px 0 -88px calc(50% - 50vw)}
@@ -504,7 +504,7 @@ body[data-v=home] .addfab.on{display:flex}
 /* ===== NUMBERS ===== */
 .pband{padding:46px 24px 50px}
 .pband .k{text-align:center;font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
-.pband .prose.pb{max-width:1152px;margin:30px auto 0;grid-template-columns:repeat(3,1fr);gap:48px}
+.pband .prose.pb{max-width:1152px;margin:30px auto 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;width:100%}
 .pband .pcol h3{font:italic 700 42px/1 var(--serif);color:var(--bg);margin:0}
 .pband .pcol p{margin:14px 0 0;color:var(--bg);font:400 15.5px/1.6 var(--sans)}
 .ncards{max-width:1152px;margin:48px auto 0;padding:0 24px;display:flex;flex-direction:column;gap:24px}
@@ -729,11 +729,31 @@ body[data-v=universe] main{padding-bottom:0}
 @media (max-width:860px){body[data-v=universe] .fabs{display:none}.zoomc{bottom:calc(var(--sheet,0px) + 16px)}.urow{flex-wrap:nowrap}.uni{margin-bottom:0}}
 @media (max-width:860px){body[data-v=prefs] .fabs{display:none}}
 @media (max-width:860px){
- .gjump{display:none}
  .urow{flex-wrap:wrap;justify-content:center}.sbox{flex:1 1 100%}
  .rel{flex-wrap:wrap!important;overflow:visible!important;justify-content:center}
  .rel .chip{min-height:38px;padding:0 12px!important;font-size:13px!important}
  .urow .chip{min-height:40px}
+}
+
+/* ===== Universe header + filters (v2) ===== */
+.utop{left:0;right:0;top:0;gap:0;padding:0 16px 34px;align-items:stretch;background:linear-gradient(180deg,rgba(8,19,27,.97) 0,rgba(8,19,27,.93) 72%,rgba(8,19,27,0) 100%)}
+.utop .pghead{padding-bottom:26px}
+.urow{width:fit-content;max-width:100%;margin:0 auto;padding:8px;gap:8px;background:rgba(14,31,42,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:999px;position:relative}
+.urow .chip{white-space:nowrap}
+.urow .sbox input{background:rgba(8,19,27,.6)}
+.fpanel{flex-wrap:nowrap;position:absolute;top:calc(100% - 22px);left:50%;transform:translateX(-50%);width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 390px);overflow:auto;flex-direction:column;gap:20px;padding:22px 24px;background:rgba(14,31,42,.86)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);max-width:none}
+.fsec{flex:none;display:flex;flex-direction:column;gap:10px}
+.flb{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gd)}
+.fpanel .gjump,.fpanel .rel{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;overflow:visible;width:auto}
+.fpanel .gjump .chip{flex:none}
+.fsx{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.fsx label:has(#fg){display:none}
+.fpanel .chip[aria-pressed=true]{background:var(--gd);border-color:var(--gd);color:var(--bg)}
+body[data-v=universe] .utop{z-index:6}
+@media (max-width:860px){
+ .utop{padding:0 10px 26px}
+ .urow{width:100%;border-radius:22px;flex-wrap:nowrap}.sbox{flex:1 1 0}
+ .fpanel{top:calc(100% - 14px);max-height:calc(100dvh - 300px)}
 }
 </style>
 <script data-goatcounter="https://joeyweast.goatcounter.com/count"
@@ -1058,12 +1078,10 @@ function initUniverse(){
  $('#v-universe').innerHTML=`<div class="uni" id="uni">
   <canvas id="ucv" tabindex="0" aria-label="Map of the collection. Genres are glowing regions, series are stacks of covers. Drag to pan, scroll or pinch to zoom, tap a stack or book to see why things connect. Use the search box or the genre buttons to move around with the keyboard."></canvas>
   <div class="utop">
-   <div class="utitle"><h1>The Universe</h1><p>Every line is a reason two books belong together. Zoom in for covers.</p></div>
+   <div class="pghead"><h1>The Universe</h1><i class="rule"></i><div class="kick">Explore the connections</div></div>
    <div class="urow"><div class="sbox"><input id="usq" type="search" placeholder="Search title, author, or series" role="combobox" aria-expanded="false" aria-controls="usr" autocomplete="off" aria-label="Search the Universe"><div class="sres" id="usr" role="listbox" hidden></div></div>
     <button class="chip" id="ufb" aria-expanded="false">Filters</button><button class="chip" id="urs">Reset view</button></div>
-   <div class="gjump" id="ugj" role="group" aria-label="Jump to a genre"></div>
-   <div class="rel" role="group" aria-label="Connection types"></div>
-   <div class="fpanel" id="ufp">
+   <div class="fpanel" id="ufp"><div class="fsec"><div class="flb">Genre</div><div class="gjump" id="ugj" role="group" aria-label="Jump to a genre"></div></div><div class="fsec"><div class="flb">Connections</div><div class="rel" role="group" aria-label="Connection types"></div></div><div class="fsec fsx">
     <label>Genre<select id="fg"><option value="">All genres</option>${gs.map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
     <label>Tag<select id="ftg"><option value="">Any tag</option>${tgs.map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
     <label>Status<select id="fs"><option value="">All books</option><option value="read">Read</option><option value="currently-reading">Currently reading</option><option value="to-read">To read</option><option value="did-not-finish">Did not finish</option></select></label>
@@ -1071,7 +1089,7 @@ function initUniverse(){
     <label>Completed in<select id="fy"><option value="">Highlight a year</option>${YEARS.slice().reverse().map(y=>`<option>${y}</option>`).join('')}</select></label>
     <label>Series<select id="fse"><option value="">Any series</option>${ser.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
     <label>Author<select id="fau"><option value="">Any author</option>${aus.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
-   </div></div>
+   </div></div></div>
   <div class="legend panel" aria-hidden="true"><div><span class="stk"></span>A stack is a series. The number is how many books.</div><div><span class="ring"></span>Completed in the chosen year</div><div><span class="dash"></span>Finish date not tracked</div><div>Tap anything to see why it connects to other books.</div></div>
   <div class="why panel" id="uwhy" hidden></div>
   <div class="zoomc"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
