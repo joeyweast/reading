@@ -1,8 +1,8 @@
 # Joey's Reading Room
 
-A personal archive of books, ratings, and reading history. Live site: https://joeyweast.github.io/reading/
+A personal archive of books, ratings, and reading history. 
 
-The library lives in a single data file, `data/library.json`. The site reads it when the page loads, and every count, chart, filter, and map is computed from it in the browser.
+Live site: https://joeyweast.github.io/reading/
 
 ## What's on the site
 - **Home:** the book I'm reading now, recent finishes, and collection totals (books, authors, pages, estimated listening hours).
