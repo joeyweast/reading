@@ -7,9 +7,9 @@ The library lives in a single data file, `data/library.json`. The site reads it 
 ## What's on the site
 - **Home:** the book I'm reading now, recent finishes, and collection totals (books, authors, pages, estimated listening hours).
 - **Shelves:** every book, with search, filters by genre, subgenre, or shelf, and sorting. Each book shows its cover, series, rating, finish date, and review.
-- **Statistics:** a reader profile, books finished per year, rating patterns, genres, publication eras, most-read authors, and a closer look inside the larger genres.
+- **Numbers:** a reader profile, books finished per year, rating patterns, genres, publication eras, most-read authors, and a closer look inside the larger genres.
 - **Universe:** an interactive map of the library. Books are linked by author, shared tags, subgenre, or genre, series appear as stacks, and each link type can be switched on or off.
-- **Yearbook:** a month-by-month review of each year, with shareable graphics.
+- **Years:** a month-by-month review of each year, with shareable graphics.
 - **Settings:** comfort options such as reduced motion, saved on the device only.
 
 ## How it's organized
