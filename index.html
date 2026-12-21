@@ -896,7 +896,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov.on'))closeOv();els
 const FMT_FIN=b=>b.ds==='ok'?'Finished '+shortDate(b.dr):'';
 function closeOv(){const o=$('#ov');o.classList.remove('on');o.innerHTML=''}
 function openBook(id){const b=byId[id];if(!b)return;
- if(innerWidth<=700){openDetail(id);return}
  const rv=rvText(b),txt=rv||b.sm||'',label=rv?'My review':'Summary';
  const sub=[b.p?num(b.p)+' pages':'',b.y?b.y:''].filter(Boolean).join(' · ');
  const tsz=b.t.length>60?22:b.t.length>38?26:32;
