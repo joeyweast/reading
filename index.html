@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Joey's Reading Room</title>
+<title>The Ledger</title>
 <link rel="canonical" href="https://joeyweast.github.io/reading/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Joey’s Reading Room">
-<meta property="og:title" content="Joey&#x27;s Reading Room">
-<meta property="og:description" content="Reading, Collected. A personal archive of books, ratings, and reading history.">
+<meta property="og:site_name" content="The Ledger">
+<meta property="og:title" content="The Ledger">
+<meta property="og:description" content="Every book I've read, rated and logged.">
 <meta property="og:url" content="https://joeyweast.github.io/reading/">
 <meta property="og:image" content="https://joeyweast.github.io/reading/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Joey’s Reading Room: Reading, Collected">
+<meta property="og:image:alt" content="The Ledger">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Joey&#x27;s Reading Room">
-<meta name="twitter:description" content="Reading, Collected. A personal archive of books, ratings, and reading history.">
+<meta name="twitter:title" content="The Ledger">
+<meta name="twitter:description" content="Every book I've read, rated and logged.">
 <meta name="twitter:image" content="https://joeyweast.github.io/reading/og.png">
 <meta name="theme-color" content="#08131B">
-<meta name="description" content="Reading, Collected. A personal archive of books, ratings, and reading history.">
+<meta name="description" content="Every book I've read, rated and logged.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -771,6 +771,10 @@ body[data-v=universe] .utop{z-index:6}
 @media(max-width:700px){.nowsec{padding:0 16px}.nowrow{margin-top:0;padding-bottom:20px}}
 .nowrow{align-items:flex-start}
 .bk{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+/* brand watermark */
+body::before{content:"The Ledger";position:fixed;left:2vw;top:calc(var(--hdr) + 6px);height:calc(100vh - var(--hdr) - 12px);z-index:-1;pointer-events:none;writing-mode:vertical-rl;transform:rotate(180deg);font:italic 700 calc((100vh - var(--hdr) - 12px)/3.72)/1 var(--serif);letter-spacing:-.02em;white-space:nowrap;color:rgba(238,243,246,.055);display:flex;align-items:center;justify-content:center}
+body[data-v=universe]::before{display:none}
+@media(max-width:860px){body::before{display:none}}
 </style>
 <script data-goatcounter="https://joeyweast.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -848,7 +852,7 @@ function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
  if(!inited[v]){inited[v]=true;({home:initHome,shelves:initShelves,stats:initStats,universe:initUniverse,yearbook:initYearbook,prefs:initPrefs})[v]()}
  if(v==='universe')requestAnimationFrame(()=>U.resize&&U.resize());
  if(v==='yearbook')requestAnimationFrame(()=>drawSocial&&YB.ready&&drawSocial());
- window.scrollTo(0,0);document.title=({home:'Home',shelves:'The Shelves',stats:'The Numbers',universe:'The Universe',yearbook:'The Years',prefs:'Settings'})[v]+' · Joey\'s Reading Room';
+ window.scrollTo(0,0);document.title=({home:'Home',shelves:'The Shelves',stats:'The Numbers',universe:'The Universe',yearbook:'The Years',prefs:'Settings'})[v]+' · The Ledger';
 }
 addEventListener('hashchange',route);
 
@@ -1369,7 +1373,7 @@ async function soc(c,W,H,th,fn){const x=c.getContext('2d'),T=socTh(th),u=Math.mi
 /* 1 · cover */
 async function cardWrapped(x,T,G,d){
  const hrs=Math.round(d.pages/PPH),yr=String(d.y);
- skick(x,"Joey's Reading Room",225,40,T.ink,'center');
+ skick(x,"The Ledger",225,40,T.ink,'center');
  stx(x,'Reading Wrapped',225,81,'italic 600 38px "Cormorant Garamond"',T.ink,'center');
  stx(x,yr,225,207,'italic 700 160px "CG Lining","Cormorant Garamond"',T.ink,'center',-3);
  const st=[['book',d.books,d.books===1?'book':'books'],['page',num(d.pages),'pages'],['head',num(hrs),'hours listened'],['write',d.authors.length,d.authors.length===1?'author':'authors']];
