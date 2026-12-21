@@ -765,6 +765,11 @@ body[data-v=universe] .utop{z-index:6}
 .utop .pghead .kick{margin-top:calc(14px*(1 - var(--zp)));max-height:calc(24px*(1 - var(--zp)));opacity:calc(1 - var(--zp)*1.4);overflow:hidden;line-height:1.6}
 .utop{padding-bottom:calc(34px - 14px*var(--zp))}
 @media (max-width:860px){.utop .pghead{padding:calc(34px - 20px*var(--zp)) 16px calc(24px - 12px*var(--zp))}.utop .pghead h1{font-size:calc(54px - 18px*var(--zp))}}
+.nowsec{padding:0 24px}
+.nowsec .pghead{padding-left:0;padding-right:0}
+.nowrow{margin-top:8px;padding-bottom:30px}
+@media(max-width:700px){.nowsec{padding:0 16px}.nowrow{margin-top:0;padding-bottom:20px}}
+.nowrow{align-items:flex-start}
 </style>
 <script data-goatcounter="https://joeyweast.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -909,7 +914,7 @@ function gotoShelves(o){Object.assign(SH,{q:'',g:'',sg:'',tg:'',st:'read',sort:'
 function layoutFan(){const el=$('#hfan');if(!el)return;const W=el.clientWidth;if(!W)return;
  const w=Math.max(66,Math.min(140,W*.235)),k=w/140,step=Math.min(92*k,(W-w-48)/9);
  el.style.height=Math.round(380*k+40)+'px';
- $$('#hfan .fb').forEach((f,i)=>{const d=i-4.5;f.style.width=w+'px';f.style.left=Math.round(W/2-w/2+d*step)+'px';f.style.top=Math.round((60+3.6*d*d)*k)+'px';f.style.setProperty('--r',(d*5.2).toFixed(1)+'deg');f.style.zIndex=20-Math.round(Math.abs(d)*2)})}
+ $$('#hfan .fb').forEach((f,i)=>{const d=i-4.5;f.style.width=w+'px';f.style.left=Math.round(W/2-w/2+d*step)+'px';f.style.top=Math.round((60+3.6*d*d)*k)+'px';f.style.setProperty('--r',(d*5.2).toFixed(1)+'deg');f.style.zIndex=30-i})}
 addEventListener('resize',()=>layoutFan());
 function initHome(){
  const curs=LIB.filter(b=>b.sh==='currently-reading');
@@ -917,9 +922,11 @@ function initHome(){
  const ten=REL.slice().sort((a,b)=>b.dr.localeCompare(a.dr)||a.t.localeCompare(b.t)).slice(0,10);
  const gc={};READ.forEach(b=>{if(b.g)gc[b.g]=(gc[b.g]||0)+1});const top=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,6);
  $('#v-home').innerHTML=`
+ ${curs.length?`<div class="nowsec"><div class="pghead"><h1>Currently Reading</h1><i class="rule"></i></div><div class="nowrow">${curs.map(c=>`<button class="cr" data-id="${c.id}" aria-label="Open details for ${esc(c.t)}">${cv(c)}<div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div></button>`).join('')}</div></div>`:''}
+ <div class="pghead"><h1>Recent Reads</h1><i class="rule"></i></div>
  <div class="fan" id="hfan" role="group" aria-label="The ten books I finished most recently">${ten.map(b=>`<button class="fb" data-id="${b.id}" aria-label="${esc(b.t)}">${cv(b)}</button>`).join('')}</div>
  <div class="statband"><div class="in">${[[num(READ.length),'books'],[num(authors),'authors'],[num(pages),'pages'],[num(Math.round(pages/PPH)),'hours'],[avg.toFixed(2),'avg. rating']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div></div>
- ${curs.length?`<div class="nowsec"><h2>Currently Reading</h2><i class="hrule"></i><div class="nowrow">${curs.map(c=>`<button class="cr" data-id="${c.id}" aria-label="Open details for ${esc(c.t)}">${cv(c)}<div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div></button>`).join('')}</div></div>`:''}
+
  <div class="wander"><div class="k">Browse by genre</div><h2>Wander the shelves</h2>
   <div class="tiles">${top.map(([g,n])=>`<button class="gt" data-g="${esc(g)}"><b>${n}</b><span>${esc(g)}</span></button>`).join('')}</div>
   <div style="margin-top:36px"><a class="btn" href="#shelves">Browse all shelves →</a></div></div>`;
