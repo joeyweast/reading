@@ -2,7 +2,7 @@
 
 A personal archive of books, ratings, and reading history. 
 
-Live site: https://joeyweast.github.io/reading/
+Live site: https://joeyweast.com/reading/
 
 ## What's on the site
 - **Home:** the book I'm reading now, recent finishes, and collection totals (books, authors, pages, estimated listening hours).
