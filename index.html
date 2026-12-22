@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<style>html.arriving::after{content:"";position:fixed;inset:0;background:#08131B;z-index:2147483647;pointer-events:none;transition:opacity .8s ease-out}html.arrived::after{opacity:0}</style>
+<script>/* fade in when coming from joeyweast.com */
+try{if(Date.now()-sessionStorage.getItem('jwFade')<8000){document.documentElement.classList.add('arriving');
+window.jwArrive=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('arrived')})});setTimeout(function(){document.documentElement.classList.remove('arriving','arrived')},1000)};
+setTimeout(window.jwArrive,3000)}sessionStorage.removeItem('jwFade')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Ledger</title>
 <link rel="canonical" href="https://joeyweast.com/reading/">
@@ -1445,6 +1450,7 @@ route();
   window.DB=DB;
   window.LIB=DB.books.map(b=>({id:b.id,t:b.title,se:b.series,sn:b.seriesNum,a:b.author,r:b.rating,p:b.pages,dr:b.dateRead,da:b.dateAdded,sh:b.status,rv:b.review,y:b.pubYear,g:b.genre,sg:b.subgenres||[],tg:b.tags||[],au:b.audience,x:b.explicit?1:0,at:b.cover?b.cover.atlas||0:0,ap:b.cover?b.cover.pos||0:0,cf:b.cover&&b.cover.file?(L&&LC[b.id]||b.cover.file):'',sm:b.summary||'',nc:b.noCover?1:0}));
   const s=document.createElement('script');s.textContent=document.getElementById('app-src').textContent;document.body.appendChild(s);
+  if(window.jwArrive)window.jwArrive();
   {const tk=localStorage.getItem('rr-token'),dry=localStorage.getItem('rr-dry');if(tk||dry){window.RR_OWNER={token:tk,dry:!!dry&&!tk,branch:localStorage.getItem('rr-branch')||'main'};const e=document.createElement('script');e.src='editor.js';document.body.appendChild(e)}}
  }catch(e){console.error(e);document.body.insertAdjacentHTML('afterbegin','<p style="padding:40px;color:#F4E6CA;font:16px sans-serif">The library could not be loaded. Please refresh the page.</p>')}
 })();
